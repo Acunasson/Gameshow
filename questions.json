@@ -1,10 +1,10 @@
 [
- ["Vilket ord blir likadant om du läser det baklänges?",["SKÅL","RADAR","NATT","FEST"],1,"R A D A R har samma bokstäver från båda håll."],
- ["Du springer om den som ligger tvåa. Vilken plats ligger du på nu?",["Första","Andra","Tredje","Fjärde"],1,"Du tar tvåans plats. Ledaren är fortfarande framför dig."],
- ["Klockan är 23.48. Hur många minuter är det till 00.07?",["15","17","18","19"],3,"Det är 12 minuter till midnatt och sedan 7 till."],
- ["Vilket tal kommer härnäst?  2 · 3 · 5 · 8 · 12 · ?",["16","18","17","20"],2,"Stegen ökar med ett varje gång. Lägg till 5 efter 12."],
- ["Fyra personer skålar en gång med var och en av de andra. Hur många klirr hörs?",["6","8","10","12"],0,"Den första skålar med tre, nästa med två nya och den tredje med en ny."],
- ["En klocka slår 4 slag på 6 sekunder. Hur lång tid tar 12 slag i samma takt, från första till sista slaget?",["18 s","20 s","24 s","22 s"],3,"Fyra slag ger tre mellanrum på två sekunder. Tolv slag ger elva mellanrum."],
- ["Hur många gånger förekommer siffran 2 på lappar numrerade från 1 till 25?",["7","8","9","10"],2,"Tre ental i 2, 12 och 22 plus sex tiotal i 20 till 25. Båda tvåorna i 22 räknas."],
- ["Fem gäster sitter i en ring. Alla säger ”Båda mina grannar ljuger”. Varje gäst talar alltid sanning eller ljuger alltid. Hur många talar sanning?",["1","2","3","4"],1,"Två sanningssägare kan aldrig sitta intill varandra. Varje lögnare måste ha en sanningssägare bredvid sig. I en ring med fem krävs därför exakt två."]
+  ["Vilket ord ser likadant ut baklänges?", ["SKÅL", "FEST", "RADAR", "NATT"], 2, "Läs från höger till vänster. R – A – D – A – R."],
+  ["Du springer om den som ligger tvåa. Vilken plats ligger du på nu?", ["Första", "Andra", "Tredje", "Fjärde"], 1, "Du tar tvåans plats. Ledaren är fortfarande framför dig."],
+  ["Klockan är 23.48. Hur många minuter är det till 00.07?", ["15", "17", "18", "19"], 3, "Först 12 minuter till midnatt. Sedan 7 till. 12 + 7 = 19."],
+  ["Vilket tal kommer härnäst?　2 · 3 · 5 · 8 · 12 · ?", ["17", "18", "20", "24"], 0, "Stegen växer med ett i taget. Efter +1, +2, +3 och +4 kommer +5."],
+  ["Fyra personer skålar en gång med var och en av de andra. Hur många klirr hörs?", ["8", "6", "10", "12"], 1, "Den första skålar med tre, nästa med två nya och den tredje med en ny. 3 + 2 + 1 = 6."],
+  ["Ett ur slår fyra slag på sex sekunder. Hur lång tid tar tolv slag i samma takt, från första till sista slaget?", ["18 s", "20 s", "24 s", "22 s"], 3, "Fyra slag ger tre mellanrum på två sekunder. Tolv slag ger elva mellanrum. 11 × 2 = 22."],
+  ["Hur många gånger står siffran 2 på lappar numrerade från 1 till 25?", ["7", "8", "9", "10"], 2, "Tre ental i 2, 12 och 22 plus sex tiotal i 20 till 25. Båda tvåorna i 22 räknas."],
+  ["Fem gäster i en ring säger alla ”Båda mina grannar ljuger”. Varje gäst ljuger alltid eller talar alltid sanning. Hur många talar sanning?", ["2", "1", "3", "4"], 0, "Två sanningssägare kan inte sitta bredvid varandra. Varje lögnare behöver en sanningssägare intill sig. I en ring med fem krävs därför exakt två."]
 ]

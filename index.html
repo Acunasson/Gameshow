@@ -1,108 +1,25 @@
 <!doctype html>
 <html lang="sv">
+<head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090e22">
 <title>Tolvslaget • Nyår 2027</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;color:#fff9eb;background:radial-gradient(ellipse at 50% 110%,#49348c,transparent 65%),#110d27;font:18px system-ui;min-height:100svh;text-align:center}
-body:before{content:'';position:fixed;inset:0;pointer-events:none;background:radial-gradient(#ffe8af77 1px,transparent 1.5px) 0 0/83px 97px,radial-gradient(#fff5 1px,transparent 1.5px) 0 0/121px 137px;mask-image:linear-gradient(90deg,black,transparent 35% 65%,black)}
-header{display:flex;justify-content:space-between;align-items:center;margin:auto;width:min(92%,1200px);padding:24px 0;border-bottom:1px solid #fff2}
-b,small{font:bold 13px monospace;letter-spacing:2px;color:#ffda90;text-transform:uppercase}
-main{width:min(92%,960px);margin:auto;min-height:80svh;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:24px 0;gap:20px}
-h1,h2,p{margin:0;text-wrap:balance}
-h1{font:italic clamp(55px,11vw,138px)/1 Georgia;letter-spacing:-.065em;color:#ffe1a6}
-h2{font-size:clamp(23px,3.8vw,52px);letter-spacing:-.035em;line-height:1.13}
-p{color:#e1dcfa;line-height:1.45}
-form{display:grid;gap:12px;width:min(100%,370px)}
-button,input,.card{border-radius:16px;padding:18px 26px;font:inherit;border:1px solid #ffffff35;background:#29214a;color:inherit;min-width:0}
-button{cursor:pointer;background:#ffdb95;color:#201637;font-weight:750;transition:transform .15s}
-button:active{transform:scale(.97)}
-button:disabled{cursor:default}
-button.go:disabled{opacity:.5}
-.clock{width:120px;aspect-ratio:1;border-radius:50%;background:repeating-conic-gradient(#ffdd96 0 2deg,transparent 2deg 30deg);box-shadow:0 0 65px #ffbc5326;display:grid;place-items:center}
-.clock:before{content:'✦';display:grid;place-items:center;background:#191332;width:83%;height:83%;border-radius:50%;font:64px Georgia;color:#ffdb95}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%}
-.option{display:flex;align-items:center;gap:15px;background:#ffffff0c;color:white;font-size:clamp(19px,2.4vw,32px);text-align:left}
-i{border:1px solid #fff4;padding:8px 12px;border-radius:10px;font:600 16px monospace}
-.selected{background:#6546bd;border-color:#cdbfff}
-.correct{background:#9df4cf;color:#132b28;animation:pop .55s both}
-@keyframes pop{50%{transform:scale(1.035);box-shadow:0 0 40px #9df4cf55}}
-.track{height:6px;border-radius:8px;width:100%;background:#fff2;overflow:hidden}
-#bar{height:100%;background:#ffdb95;transform-origin:left}
-#timer{font:bold 28px monospace;color:#ffdb95}
-.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
-.card{padding:10px 18px;overflow-wrap:anywhere}
-strong{color:#a6f7ce}
-aside{position:fixed;bottom:0;background:#952449;width:100%}
-@media(max-width:600px){.grid{grid-template-columns:1fr;gap:9px}.option{padding:10px 15px}main{gap:16px}header{padding:18px 0}small,b{font-size:11px}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important}}
-</style>
-<header><b>✦ Tolvslaget</b><small id="tag">Nyår 2027</small></header>
-<main>Laddar …</main><aside role="alert"></aside>
-<script>
-const main=document.querySelector('main'), alertBox=document.querySelector('aside')
-const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
-let key=location.hash.slice(1)||localStorage.tolv||'',state={},last='',serial=0,applied=0,seq=0,end=0
-const logo='<div class="clock"></div><h1>Tolvslaget</h1>'
-async function sync(action,extra={}){
- const id=++serial
- try{
-  const res=await fetch('/game',{method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({action,key,round:state.round,phase:state.phase,...extra}),signal:AbortSignal.timeout(3500)})
-  if(!res.ok)throw Error()
-  const s=await res.json()
-  if(s.error){alertBox.textContent=s.error;return}
-  if(s.key){key=localStorage.tolv=s.key;alertBox.textContent='';return sync()}
-  if(id<applied)return
-  applied=id
-  if(!s.guest || !last || alertBox.textContent.startsWith('Kontakt'))alertBox.textContent=''
-  if(s.round!==state.round)seq=0
-  seq=Math.max(seq,s.seq||0)
-  state=s
-  end=performance.now()+s.left*1000
-  let signature=JSON.stringify({...s,left:0})
-  if(signature!==last){last=signature;render(s)}
-  tick()
- }catch{if(id>=applied)alertBox.textContent='Kontakt saknas. Försöker igen …'}
-}
-function render(s){
- const {phase,admin,board,round}=s
- document.querySelector('#tag').textContent=admin?'Spelledare':s.name||'Nyår 2027'
- if(s.guest){
-  main.innerHTML=logo+'<p>Åtta klurigheter före midnatt</p><form><input aria-label="Spelarnamn" placeholder="Ditt namn" maxlength="18" required><button>Gå med →</button></form>'
-  main.querySelector('form').onsubmit=e=>{e.preventDefault();sync('join',{name:e.target[0].value})}
-  return
- }
- const next=label=>admin?'<button class="go" '+(!board.length?'disabled':'')+'>'+label+' →</button>':''
- const chips='<div class="chips">'+board.map(([name,score])=>'<div class="card">'+esc(name)+(phase==='lobby'?'':' · '+score+' p')+'</div>').join('')+'</div>'
- if(phase==='lobby'){
-  main.innerHTML=logo+(admin?'<p>Anslut till samma wifi och öppna</p><h2>'+esc(s.url)+'</h2>':'<p>Du är med! Vänta på första frågan.</p>')+'<small>'+board.length+' spelare</small>'+chips+next('Starta spelet')
- }else if(phase==='final'){
-  main.innerHTML='<div class="clock"></div><small>Vinnare · '+board[0][1]+' poäng</small><h2>'+board.filter(r=>r[1]===board[0][1]).map(r=>esc(r[0])).join(' & ')+'</h2>'+chips+next('Ny spelomgång')
- }else{
-  const show=phase==='result',open=phase==='open'
-  main.innerHTML='<small>Fråga '+(round+1)+' / '+s.total+'　·　'+(open?'<span id="timer"></span>':show?'Facit':'Svar låsta')+'</small>'+
-   (open?'<div class="track"><div id="bar"></div></div>':'')+'<h2>'+esc(s.q)+'</h2><div class="grid">'+
-   s.options.map((o,i)=>'<button class="option '+(show&&i===s.correct?'correct':i===s.choice?'selected':'')+'" '+(admin||!open?'disabled':'')+'><i>'+'ABCD'[i]+'</i>'+esc(o)+'</button>').join('')+'</div>'+
-   (show?'<p>'+esc(s.reason)+'</p>'+(admin?chips:'<strong>'+(s.choice===s.correct?'Rätt! +1':s.choice==null?'Inget svar':'Fel svar')+' · '+s.score+' poäng</strong>')+next(round+1===s.total?'Visa vinnare':'Nästa fråga'):
-   '<p>'+(admin?s.count+' av '+board.length+' har svarat':s.choice==null?(open?'Välj ditt svar':'Inget svar registrerat'):'Svar '+ 'ABCD'[s.choice]+' sparat'+(open?' · Du kan ändra dig':''))+'</p>'+(open?'':next('Visa rätt svar')))
-  main.querySelectorAll('.option').forEach((el,choice)=>el.onclick=()=>sync('vote',{choice,seq:++seq}))
- }
- const go=main.querySelector('.go')
- if(go)go.onclick=()=>sync('advance')
-}
-function tick(){
- const t=document.querySelector('#timer')
- if(!t)return
- const left=Math.max(0,end-performance.now())/1000
- t.textContent=Math.ceil(left)+' s'
- document.querySelector('#bar').style.transform='scaleX('+left/state.duration+')'
- if(!left)main.querySelectorAll('button').forEach(b=>b.disabled=true)
-}
-sync()
-setInterval(()=>{if(key&&!document.hidden)sync()},400)
-setInterval(tick,60)
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()})
-</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="sky" aria-hidden="true"></div>
+<header>
+  <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" stroke="currentColor" fill="none" stroke-width="1.5"/><path d="M20 3 Q21 19 34 20 Q21 21 20 37 Q19 21 6 20 Q19 19 20 3" fill="currentColor"/></svg>Tolvslaget</div>
+  <div class="tools">
+    <span id="tag"></span>
+    <button id="mode" hidden></button>
+    <button id="sound" aria-label="Slå på ljud" title="Ljud" aria-pressed="false"></button>
+    <button id="full" aria-label="Helskärm" title="Helskärm" hidden><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg></button>
+  </div>
+</header>
+<main>Laddar …</main>
+<aside role="alert"></aside>
+<script src="app.js"></script>
+</body>
 </html>
